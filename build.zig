@@ -82,6 +82,16 @@ pub fn build(b: *std.Build) void {
     lib.installHeadersDirectory(upstream.path("include"), "", .{});
 
     b.installArtifact(lib);
+
+    // Translate the SDL headers and export them as a Zig module
+    const translate_c = b.addTranslateC(.{
+        .root_source_file = upstream.path("include/SDL3_image/SDL_image.h"),
+        .target = target,
+        .optimize = optimize,
+    });
+    translate_c.addIncludePath(sdl.getEmittedIncludeTree());
+    const module = translate_c.addModule("SDL_image");
+    module.linkLibrary(lib);
 }
 
 const srcs: []const []const u8 = &.{
